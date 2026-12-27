@@ -1,6 +1,6 @@
 // Amauta Idioma — service worker
 // Cada vez que subas cambios, sube también este archivo con un número nuevo de versión.
-const CACHE = "amauta-idioma-v6";
+const CACHE = "amauta-idioma-v7";
 const ARCHIVOS = [
   "./",
   "./index.html",
@@ -17,10 +17,12 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
 });
 
+// Borra solo versiones viejas de ESTA app.
+// Las otras apps de Anggelo comparten la misma dirección y el mismo almacén: sus cachés no se tocan.
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((claves) => Promise.all(claves.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((claves) => Promise.all(claves.filter((k) => k.startsWith("amauta-idioma-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
